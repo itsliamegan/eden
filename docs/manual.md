@@ -22,19 +22,19 @@ package.json
 site.toml
 public/
 src/
-	assets/
-		scripts/
-			main.js
-		styles/
-			main.css
-	content/
-		info.toml
-		about.md
-	static/
-		favicon.png
-	views/
-		layout.html
-		home.html
+    assets/
+        scripts/
+            main.js
+        styles/
+            main.css
+    content/
+        info.toml
+        about.md
+    static/
+        favicon.png
+    views/
+        layout.html
+        home.html
 ```
 
 The `site.toml` configuration file describes how the site is built. It contains
@@ -63,8 +63,8 @@ about it. This data may be accessed when rendering items in [views](#views).
 
 ```
 content/
-	about.md
-	info.toml
+    about.md
+    info.toml
 ```
 
 ### Markdown
@@ -122,9 +122,9 @@ that contains it. Collections may be accessed when rendering items in
 
 ```
 content/
-	writing/
-		deconstruction-is-not-justice.md
-		recovering-foucaults-body.md
+    writing/
+        deconstruction-is-not-justice.md
+        recovering-foucaults-body.md
 ```
 
 A collection may have an **index** that may describe the collection or contain
@@ -133,8 +133,8 @@ shares its name. A collection's index *is not* one of the collection's items.
 
 ```
 content/
-	writing.md
-	writing/
+    writing.md
+    writing/
 ```
 
 A collection's items are **sorted** in order of their name by default. This can
@@ -202,13 +202,13 @@ renders its content with `content` and its named sections with `sections`.
 <!-- src/views/layouts/base.html -->
 <!DOCTYPE html>
 <html>
-	<head>
-		{{ sections["head"] }}
-	</head>
+    <head>
+        {{ sections["head"] }}
+    </head>
 
-	<body>
-		{{ content }}
-	</body>
+    <body>
+        {{ content }}
+    </body>
 </html>
 ```
 
@@ -317,10 +317,10 @@ point in `src/assets/scripts/` and `src/assets/styles/` without their extension.
 
 ```
 assets/
-	scripts/
-		main.js
-	styles/
-		main.css
+    scripts/
+        main.js
+    styles/
+        main.css
 ```
 
 ```toml
@@ -331,8 +331,8 @@ styles = ["main"]
 
 ```html
 <head>
-	{{ assets.style("main") }}
-	{{ assets.script("main") }}
+    {{ assets.style("main") }}
+    {{ assets.script("main") }}
 </head>
 ```
 
