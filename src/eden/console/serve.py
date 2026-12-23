@@ -74,7 +74,6 @@ class Serve(Command):
 			directory = self.directory.resolve()
 			for changes in self.changes(driver):
 				for change, path in sorted(changes):
-					# A link in the source directory can lead outside the site.
 					relative = Path(path).resolve().relative_to(directory, walk_up=True)
 					match change:
 						case Change.added:
@@ -105,16 +104,21 @@ class Serve(Command):
 			):
 				batches.put(batch)
 
-		# A recursive watch of the whole site would follow links in node_modules.
-		# A link back to the site makes the watcher report source files under
-		# node_modules, which the default filter ignores.
+		# A recursive watch of the root directory directly would follow links that
+		# might point back to it. There would then be multiple events for the same
+		# file and, depending on the filter rules, the wrong one might be dropped.
+		# To avoid this, watch only the source directory recursively and the root
+		# directory non-recursively, in the latter case filtering out anything
+		# that's not the config file.
 		Thread(
 			target=forward,
 			args=(driver.source, DefaultFilter(), True),
 			daemon=True,
 		).start()
-		# Editors can save by replacing the file, which ends a watch on the file
-		# itself, so watch its directory.
+
+		# Editors can save by replacing a file, which ends a watch on it. Instead,
+		# watch the root directory and filter out anything that's not the config
+		# file.
 		Thread(
 			target=forward,
 			args=(self.directory, ConfigFilter(), False),
