@@ -95,9 +95,9 @@ class Serve(Command):
 		batches: Queue[set[tuple[Change, str]]] = Queue()
 		stop = Event()
 
-		def forward(path: Path, watch_filter: BaseFilter, recursive: bool):
+		def watch_directory(directory: Path, watch_filter: BaseFilter, recursive: bool):
 			for batch in watch(
-				path,
+				directory,
 				watch_filter=watch_filter,
 				recursive=recursive,
 				stop_event=stop,
@@ -111,7 +111,7 @@ class Serve(Command):
 		# directory non-recursively, in the latter case filtering out anything
 		# that's not the config file.
 		Thread(
-			target=forward,
+			target=watch_directory,
 			args=(driver.source, DefaultFilter(), True),
 			daemon=True,
 		).start()
@@ -120,7 +120,7 @@ class Serve(Command):
 		# watch the root directory and filter out anything that's not the config
 		# file.
 		Thread(
-			target=forward,
+			target=watch_directory,
 			args=(self.directory, ConfigFilter(), False),
 			daemon=True,
 		).start()
