@@ -7,7 +7,7 @@ from helios.view import file
 from ..content import Collection, ContentError, ContentPath, Format, Item, Items
 from ..document import Document
 from .driver import Driver
-from .error import DuplicateFileError
+from .error import DuplicateFileError, SourceNotFoundError
 
 
 class Driver(Driver):
@@ -20,6 +20,12 @@ class Driver(Driver):
 		self.assets = Path(self.source, "assets")
 		self.static = Path(self.source, "static")
 		self.public = Path(root, "public")
+
+	def validate(self):
+		"""Raise an error if a directory that every site needs is missing."""
+
+		if not self.source.is_dir():
+			raise SourceNotFoundError(self.source)
 
 	def items(self) -> list[Item]:
 		if not self.content.is_dir():

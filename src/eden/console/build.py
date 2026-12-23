@@ -8,7 +8,7 @@ from luna.cli import Command, argument
 
 from ..config import Config, ConfigError
 from ..content import ContentError, ContentNotFoundError
-from ..driver import DuplicateFileError, file
+from ..driver import DuplicateFileError, SourceNotFoundError, file
 from ..markdown import MarkdownError
 from ..routing import RouteError, RouteNotFoundError
 from ..site import DuplicateDocumentError, Site, ViewNotFoundError
@@ -23,6 +23,7 @@ ANTICIPATED_ERRORS = (
 	ViewNotFoundError,
 	DuplicateDocumentError,
 	DuplicateFileError,
+	SourceNotFoundError,
 	BundlerNotFoundError,
 	CompileError,
 	EntryNotFoundError,
@@ -49,6 +50,7 @@ class Build(Command):
 			config = Config.parse(text)
 
 			driver = file.Driver(self.directory)
+			driver.validate()
 			driver.empty()
 			manifest = driver.compile(
 				config.scripts,

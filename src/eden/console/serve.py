@@ -34,8 +34,10 @@ class Serve(Command):
 
 	def run(self):
 		driver = file.Driver(self.directory)
-		if not driver.source.is_dir():
-			self.fail(f"source directory not found: {driver.source}")
+		try:
+			driver.validate()
+		except ANTICIPATED_ERRORS as error:
+			self.fail(str(error))
 
 		# Try to bind to the address directly in order to support a custom error
 		# message instead of letting Werkzeug print its own.

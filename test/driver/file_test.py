@@ -6,7 +6,12 @@ from luna.test.assertion import assert_eq, assert_not, assert_raises, assert_tha
 
 from eden.content import Collection, ContentError, ContentPath, Format, Item, Items
 from eden.document import Document
-from eden.driver import DuplicateFileError, file
+from eden.driver import DuplicateFileError, SourceNotFoundError, file
+
+
+def test_rejects_missing_source():
+	with TemporaryDirectory() as directory, assert_raises(SourceNotFoundError):
+		file.Driver(Path(directory)).validate()
 
 
 def test_reads_top_level_items():
