@@ -108,6 +108,7 @@ class Serve(Command):
 				base_url,
 				parsed.scripts,
 				parsed.styles,
+				parsed.fonts,
 				parsed.routes,
 				parsed.orders,
 			)
@@ -117,6 +118,7 @@ class Serve(Command):
 			manifest = driver.compile(
 				config.scripts,
 				config.styles,
+				config.fonts,
 				minify=False,
 				sourcemap=True,
 			)

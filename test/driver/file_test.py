@@ -380,11 +380,12 @@ def test_compiles_no_entry_points_to_empty_manifest():
 		manifest = file.Driver(Path(directory)).compile(
 			[],
 			[],
+			[],
 			minify=False,
 			sourcemap=False,
 		)
 
-		assert_eq(manifest, Manifest({}, {}))
+		assert_eq(manifest, Manifest({}, {}, {}))
 
 
 def test_compiles_no_entry_points_to_empty_assets():
@@ -393,7 +394,7 @@ def test_compiles_no_entry_points_to_empty_assets():
 		assets.mkdir(parents=True)
 		assets.joinpath("old.js").write_text("")
 
-		file.Driver(Path(directory)).compile([], [], minify=False, sourcemap=False)
+		file.Driver(Path(directory)).compile([], [], [], minify=False, sourcemap=False)
 
 		assert_that(assets.is_dir())
 		assert_eq(list(assets.iterdir()), [])

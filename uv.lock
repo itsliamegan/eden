@@ -80,7 +80,7 @@ dev = [
 [[package]]
 name = "helios-assets"
 version = "0.1"
-source = { git = "https://github.com/itsliamegan/helios?subdirectory=packages%2Fassets&branch=main#b89267999e428b7b14a11e5ada82b460a46be979" }
+source = { git = "https://github.com/itsliamegan/helios?subdirectory=packages%2Fassets&branch=main#ddc727a849cfb9984eee9a368dd2992681decddb" }
 dependencies = [
     { name = "markupsafe" },
 ]
@@ -88,12 +88,12 @@ dependencies = [
 [[package]]
 name = "helios-url"
 version = "0.1"
-source = { git = "https://github.com/itsliamegan/helios?subdirectory=packages%2Furl&branch=main#b89267999e428b7b14a11e5ada82b460a46be979" }
+source = { git = "https://github.com/itsliamegan/helios?subdirectory=packages%2Furl&branch=main#ddc727a849cfb9984eee9a368dd2992681decddb" }
 
 [[package]]
 name = "helios-view"
 version = "0.1"
-source = { git = "https://github.com/itsliamegan/helios?subdirectory=packages%2Fview&branch=main#b89267999e428b7b14a11e5ada82b460a46be979" }
+source = { git = "https://github.com/itsliamegan/helios?subdirectory=packages%2Fview&branch=main#ddc727a849cfb9984eee9a368dd2992681decddb" }
 dependencies = [
     { name = "jinja2" },
     { name = "luna" },

@@ -53,6 +53,7 @@ class Build(Command):
 			manifest = driver.compile(
 				config.scripts,
 				config.styles,
+				config.fonts,
 				minify=True,
 				sourcemap=False,
 			)

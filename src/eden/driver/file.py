@@ -103,6 +103,7 @@ class Driver(Driver):
 		self,
 		scripts: list[str],
 		styles: list[str],
+		fonts: list[str],
 		*,
 		minify: bool,
 		sourcemap: bool,
@@ -112,6 +113,7 @@ class Driver(Driver):
 			Path(self.public, "assets"),
 			scripts,
 			styles,
+			fonts,
 			minify=minify,
 			sourcemap=sourcemap,
 		)
