@@ -107,11 +107,11 @@ class Serve(Command):
 				batches.put(batch)
 
 		# A recursive watch of the root directory directly would follow links that
-		# might point back to it. There would then be multiple events for the same
-		# file and, depending on the filter rules, the wrong one might be dropped.
-		# To avoid this, watch only the source directory recursively and the root
-		# directory non-recursively, in the latter case filtering out anything
-		# that's not the config file.
+		# might point back to it. The events for a changed file could then originate
+		# from the linked subdirectory, which might be ignored by the filter
+		# depending on where that link sits. To avoid this, watch only the source
+		# directory recursively and the root directory non-recursively, in the
+		# latter case filtering out anything that's not the config file.
 		Thread(
 			target=watch_directory,
 			args=(driver.source, DefaultFilter(), True),
