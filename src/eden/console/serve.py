@@ -110,8 +110,7 @@ class Serve(Command):
 		# might point back to it. The events for a changed file could then originate
 		# from the linked subdirectory, which might be ignored by the filter
 		# depending on where that link sits. To avoid this, watch only the source
-		# directory recursively and the root directory non-recursively, in the
-		# latter case filtering out anything that's not the config file.
+		# directory recursively and the root directory non-recursively.
 		Thread(
 			target=watch_directory,
 			args=(driver.source, DefaultFilter(), True),
