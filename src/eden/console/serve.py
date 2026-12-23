@@ -97,7 +97,9 @@ class Serve(Command):
 		batches: Queue[set[tuple[Change, str]]] = Queue()
 		stop = Event()
 
-		def watch_directory(directory: Path, watch_filter: BaseFilter, recursive: bool):
+		def watch_and_enqueue_changes(
+			directory: Path, watch_filter: BaseFilter, recursive: bool
+		):
 			for batch in watch(
 				directory,
 				watch_filter=watch_filter,
@@ -112,7 +114,7 @@ class Serve(Command):
 		# depending on where that link sits. To avoid this, watch only the source
 		# directory recursively and the root directory non-recursively.
 		Thread(
-			target=watch_directory,
+			target=watch_and_enqueue_changes,
 			args=(driver.source, DefaultFilter(), True),
 			daemon=True,
 		).start()
@@ -121,7 +123,7 @@ class Serve(Command):
 		# watch the root directory and filter out anything that's not the config
 		# file.
 		Thread(
-			target=watch_directory,
+			target=watch_and_enqueue_changes,
 			args=(self.directory, ConfigFilter(), False),
 			daemon=True,
 		).start()
