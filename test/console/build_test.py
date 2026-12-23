@@ -1,7 +1,8 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from luna.test.assertion import assert_eq, assert_that
+from luna.cli.runnable import Failure
+from luna.test.assertion import assert_eq, assert_raises, assert_that
 
 from eden.console import Build, New
 
@@ -39,3 +40,16 @@ def test_builds_site_with_font():
 		assert_eq(fonts[0].read_bytes(), b"Inter")
 		index = Path(site, "public", "index.html").read_text()
 		assert_that(f"/assets/fonts/{fonts[0].name}" in index)
+
+
+def test_keeps_public_when_source_is_missing():
+	with TemporaryDirectory() as directory:
+		Path(directory, "site.toml").write_text("")
+		public = Path(directory, "public")
+		public.mkdir()
+		public.joinpath("index.html").write_text("Intro")
+
+		with assert_raises(Failure):
+			Build(directory=Path(directory)).run()
+
+		assert_eq(public.joinpath("index.html").read_text(), "Intro")

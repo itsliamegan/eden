@@ -1,14 +1,16 @@
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from queue import Queue
 import socket
-from threading import Thread
+from threading import Event, Thread
 import time
 
 from helios.url import URL
 from luna import inflect
 from luna.cli import Command, argument
 from luna.logger import Logger
-from watchfiles import Change, DefaultFilter, watch
+from watchfiles import BaseFilter, Change, DefaultFilter, watch
 from werkzeug.exceptions import HTTPException, NotFound
 from werkzeug.serving import WSGIRequestHandler, make_server
 from werkzeug.utils import send_from_directory
@@ -31,6 +33,12 @@ class Serve(Command):
 	directory: Path = argument(default=Path("."), help="the site's root directory")
 
 	def run(self):
+		driver = file.Driver(self.directory)
+		try:
+			driver.validate()
+		except ANTICIPATED_ERRORS as error:
+			self.fail(str(error))
+
 		# Try to bind to the address directly in order to support a custom error
 		# message instead of letting Werkzeug print its own.
 		try:
@@ -39,7 +47,6 @@ class Serve(Command):
 			self.fail(f"could not listen on port {PORT}: {error.strerror}")
 
 		try:
-			driver = file.Driver(self.directory)
 			application = Application(driver.public, self.logger)
 			server = make_server(
 				HOST,
@@ -67,12 +74,9 @@ class Serve(Command):
 			self.logger.info(f"serving at {address}")
 
 			directory = self.directory.resolve()
-			for changes in watch(
-				self.directory,
-				watch_filter=Filter(self.directory, driver),
-			):
+			for changes in self.changes(driver):
 				for change, path in sorted(changes):
-					relative = Path(path).resolve().relative_to(directory)
+					relative = Path(path).resolve().relative_to(directory, walk_up=True)
 					match change:
 						case Change.added:
 							self.logger.info(f"added {relative}")
@@ -86,6 +90,51 @@ class Serve(Command):
 		finally:
 			server.shutdown()
 			server.server_close()
+
+	def changes(self, driver: file.Driver) -> Iterator[set[tuple[Change, str]]]:
+		"""Yield each batch of changes to the site's config and source directory."""
+
+		batches: Queue[set[tuple[Change, str]]] = Queue()
+		stop = Event()
+
+		def watch_and_enqueue_changes(
+			directory: Path,
+			watch_filter: BaseFilter,
+			recursive: bool,
+		):
+			for batch in watch(
+				directory,
+				watch_filter=watch_filter,
+				recursive=recursive,
+				stop_event=stop,
+			):
+				batches.put(batch)
+
+		# A recursive watch of the root directory directly would follow links that
+		# might point back to it. The events for a changed file could then originate
+		# from the linked subdirectory, which might be ignored by the filter
+		# depending on where that link sits. To avoid this, watch only the source
+		# directory recursively and the root directory non-recursively.
+		Thread(
+			target=watch_and_enqueue_changes,
+			args=(driver.source, DefaultFilter(), True),
+			daemon=True,
+		).start()
+
+		# Editors can save by replacing a file, which ends a watch on it. Instead,
+		# watch the root directory and filter out anything that's not the config
+		# file.
+		Thread(
+			target=watch_and_enqueue_changes,
+			args=(self.directory, ConfigFilter(), False),
+			daemon=True,
+		).start()
+
+		try:
+			while True:
+				yield batches.get()
+		finally:
+			stop.set()
 
 	def rebuild(self, driver: file.Driver, application: Application):
 		path = Path(self.directory, "site.toml")
@@ -188,17 +237,8 @@ class RequestHandler(WSGIRequestHandler):
 		pass
 
 
-class Filter(DefaultFilter):
-	"""Passes the site's config and every file under its source directory."""
-
-	def __init__(self, directory: Path, driver: file.Driver):
-		super().__init__()
-		self.config = Path(directory, "site.toml").resolve()
-		self.source = driver.source.resolve()
+class ConfigFilter(BaseFilter):
+	"""Passes only the site's config."""
 
 	def __call__(self, change: Change, path: str) -> bool:
-		if not super().__call__(change, path):
-			return False
-
-		changed = Path(path).resolve()
-		return changed == self.config or changed.is_relative_to(self.source)
+		return Path(path).name == "site.toml"
