@@ -1,7 +1,7 @@
 from helios.url import Pattern, URL
 from luna.test.assertion import assert_eq, assert_raises
 
-from eden.content import ContentPath, Item
+from eden.content import ContentPath, Format, Item
 from eden.markdown import Destinations, MarkdownError
 from eden.routing import Route, URLs
 from eden.routing.route import PerItemExpansion, SingleExpansion
@@ -9,7 +9,7 @@ from eden.routing.route import PerItemExpansion, SingleExpansion
 
 def test_passes_absolute_url_through():
 	destinations = Destinations(URLs([], URL.parse("https://example.com")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("https://example.org/manual?page=2", item)
 
@@ -18,7 +18,7 @@ def test_passes_absolute_url_through():
 
 def test_passes_other_scheme_through():
 	destinations = Destinations(URLs([], URL.parse("https://example.com")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("mailto:intro@example.com", item)
 
@@ -27,7 +27,7 @@ def test_passes_other_scheme_through():
 
 def test_passes_scheme_relative_url_through():
 	destinations = Destinations(URLs([], URL.parse("https://example.com")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("//cdn.example.org/manual.pdf", item)
 
@@ -36,7 +36,7 @@ def test_passes_scheme_relative_url_through():
 
 def test_passes_fragment_through():
 	destinations = Destinations(URLs([], URL.parse("https://example.com/mesa")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("#setup", item)
 
@@ -45,7 +45,7 @@ def test_passes_fragment_through():
 
 def test_passes_relative_file_through():
 	destinations = Destinations(URLs([], URL.parse("https://example.com/mesa")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("slides.pdf", item)
 
@@ -54,7 +54,7 @@ def test_passes_relative_file_through():
 
 def test_resolves_entities():
 	destinations = Destinations(URLs([], URL.parse("https://example.com")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("slides.pdf?part=1&amp;page=2", item)
 
@@ -63,7 +63,7 @@ def test_resolves_entities():
 
 def test_encodes_destination():
 	destinations = Destinations(URLs([], URL.parse("https://example.com")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("intro slides.pdf", item)
 
@@ -72,7 +72,7 @@ def test_encodes_destination():
 
 def test_builds_url_for_path():
 	destinations = Destinations(URLs([], URL.parse("https://example.com/mesa")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("/about", item)
 
@@ -81,7 +81,7 @@ def test_builds_url_for_path():
 
 def test_keeps_query_and_fragment_of_path():
 	destinations = Destinations(URLs([], URL.parse("https://example.com/mesa")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("/about?view=all#team", item)
 
@@ -95,12 +95,12 @@ def test_builds_url_for_linked_item():
 		"articles/show",
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
-	outro = Item(ContentPath.parse("articles/outro"), {}, "")
+	outro = Item(ContentPath.parse("articles/outro"), Format.MARKDOWN, {}, "")
 	destinations = Destinations(
 		URLs([route], URL.parse("https://example.com/mesa")),
 		{outro.path: outro},
 	)
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("outro.md", item)
 
@@ -114,12 +114,12 @@ def test_resolves_linked_item_against_item_path():
 		"page",
 		SingleExpansion(ContentPath.parse("about")),
 	)
-	about = Item(ContentPath.parse("about"), {}, "")
+	about = Item(ContentPath.parse("about"), Format.MARKDOWN, {}, "")
 	destinations = Destinations(
 		URLs([route], URL.parse("https://example.com")),
 		{about.path: about},
 	)
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("../about.md", item)
 
@@ -133,12 +133,12 @@ def test_keeps_fragment_of_linked_item():
 		"articles/show",
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
-	outro = Item(ContentPath.parse("articles/outro"), {}, "")
+	outro = Item(ContentPath.parse("articles/outro"), Format.MARKDOWN, {}, "")
 	destinations = Destinations(
 		URLs([route], URL.parse("https://example.com")),
 		{outro.path: outro},
 	)
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	href = destinations.link("outro.md#setup", item)
 
@@ -147,19 +147,19 @@ def test_keeps_fragment_of_linked_item():
 
 def test_rejects_link_to_file_that_is_not_item():
 	destinations = Destinations(URLs([], URL.parse("https://example.com")), {})
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	with assert_raises(MarkdownError):
 		destinations.link("outro.md", item)
 
 
 def test_rejects_link_to_item_without_page():
-	outro = Item(ContentPath.parse("articles/outro"), {}, "")
+	outro = Item(ContentPath.parse("articles/outro"), Format.MARKDOWN, {}, "")
 	destinations = Destinations(
 		URLs([], URL.parse("https://example.com")),
 		{outro.path: outro},
 	)
-	item = Item(ContentPath.parse("articles/intro"), {}, "")
+	item = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 
 	with assert_raises(MarkdownError):
 		destinations.link("outro.md", item)

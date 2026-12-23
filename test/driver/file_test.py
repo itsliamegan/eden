@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from helios.assets import Manifest
 from luna.test.assertion import assert_eq, assert_not, assert_raises, assert_that
 
-from eden.content import Collection, ContentError, ContentPath, Item, Items
+from eden.content import Collection, ContentError, ContentPath, Format, Item, Items
 from eden.document import Document
 from eden.driver import DuplicateFileError, file
 
@@ -37,6 +37,21 @@ def test_reads_item_text_and_fields():
 
 		assert_eq(items[0].fields, {"title": "About"})
 		assert_eq(items[0].text, "Hello")
+
+
+def test_reads_html_item_text_and_fields():
+	with TemporaryDirectory() as directory:
+		content = Path(directory, "src", "content")
+		content.mkdir(parents=True)
+		content.joinpath("about.html").write_text(
+			'+++\ntitle = "About"\n+++\n<p>Hello</p>'
+		)
+
+		items = file.Driver(Path(directory)).items()
+
+		assert_eq(items[0].fields, {"title": "About"})
+		assert_eq(items[0].format, Format.HTML)
+		assert_eq(items[0].text, "<p>Hello</p>")
 
 
 def test_reads_toml_item_fields():
@@ -259,7 +274,7 @@ def test_rejects_stray_file_in_collection():
 	with TemporaryDirectory() as directory:
 		articles = Path(directory, "src", "content", "articles")
 		articles.mkdir(parents=True)
-		articles.joinpath("intro.html").write_text("")
+		articles.joinpath("intro.txt").write_text("")
 
 		with assert_raises(ContentError):
 			file.Driver(Path(directory)).collections()

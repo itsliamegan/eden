@@ -3,9 +3,10 @@ from typing import Self
 
 from helios.assets import Assets, Manifest
 from helios.view import Engine, Helpers, View, file
+from markupsafe import Markup
 
 from .config import Config
-from .content import Collection, ContentNotFoundError, ContentPath, Item
+from .content import Collection, ContentNotFoundError, ContentPath, Format, Item
 from .document import Document
 from .driver import Driver
 from .markdown import Destinations, Renderer, VIEWS_DIR
@@ -87,7 +88,13 @@ class Site:
 
 		renderer = Renderer(engine, Destinations(urls, items))
 		for item in items.values():
-			item.body, item.headings = renderer.render(item)
+			match item.format:
+				case Format.MARKDOWN:
+					item.body, item.headings = renderer.render(item)
+				case Format.HTML:
+					item.body, item.headings = Markup(item.text), []
+				case Format.TOML:
+					item.body, item.headings = Markup(""), []
 
 		return cls(engine, items, collections, pages)
 

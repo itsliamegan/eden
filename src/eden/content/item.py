@@ -1,17 +1,16 @@
 from dataclasses import dataclass
-import re
 import tomllib
 from typing import Any, Self, TYPE_CHECKING
 
 from markupsafe import Markup
 
 from .error import ContentError
+from .format import Format
+from .front_matter import FrontMatter
 from .path import ContentPath
 
 if TYPE_CHECKING:
 	from ..markdown import Heading
-
-FRONT_MATTER = re.compile(r"\+\+\+\n(.*?)^\+\+\+$\n?", re.DOTALL | re.MULTILINE)
 
 
 @dataclass
@@ -23,31 +22,39 @@ class Item:
 	"""
 
 	path: ContentPath
+	format: Format
 	fields: dict[str, Any]
 	text: str
 	body: Markup | None = None
 	headings: list[Heading] | None = None
 
 	@classmethod
+	def parse(cls, path: ContentPath, format: Format, text: str) -> Self:
+		match format:
+			case Format.MARKDOWN:
+				return cls.markdown(path, text)
+			case Format.HTML:
+				return cls.html(path, text)
+			case Format.TOML:
+				return cls.toml(path, text)
+
+	@classmethod
 	def markdown(cls, path: ContentPath, text: str) -> Self:
-		if text.startswith("+++\n"):
-			match = FRONT_MATTER.match(text)
-			if match is None:
-				raise ContentError(f"front matter not closed: {path}")
-			return cls(path, cls.load_fields(path, match[1]), text[match.end() :])
-		else:
-			return cls(path, {}, text)
+		front_matter, text = FrontMatter.split(path, text)
+		return cls(path, Format.MARKDOWN, front_matter.fields, text)
+
+	@classmethod
+	def html(cls, path: ContentPath, text: str) -> Self:
+		front_matter, text = FrontMatter.split(path, text)
+		return cls(path, Format.HTML, front_matter.fields, text)
 
 	@classmethod
 	def toml(cls, path: ContentPath, text: str) -> Self:
-		return cls(path, cls.load_fields(path, text), "")
-
-	@staticmethod
-	def load_fields(path: ContentPath, text: str) -> dict[str, Any]:
 		try:
-			return tomllib.loads(text)
+			fields = tomllib.loads(text)
 		except tomllib.TOMLDecodeError as error:
 			raise ContentError(f"invalid TOML in {path}: {error}") from error
+		return cls(path, Format.TOML, fields, "")
 
 	@property
 	def name(self) -> str:

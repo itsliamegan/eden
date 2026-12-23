@@ -4,7 +4,7 @@ import shutil
 from helios.assets import Bundler, Manifest
 from helios.view import file
 
-from ..content import Collection, ContentError, ContentPath, Item, Items
+from ..content import Collection, ContentError, ContentPath, Format, Item, Items
 from ..document import Document
 from .driver import Driver
 from .error import DuplicateFileError
@@ -66,8 +66,16 @@ class Driver(Driver):
 		items = []
 		names = set()
 		for source in sources:
-			if source.suffix not in (".md", ".toml"):
-				raise ContentError(f"unknown content file: {source}")
+			match source.suffix:
+				case ".md":
+					format = Format.MARKDOWN
+				case ".html":
+					format = Format.HTML
+				case ".toml":
+					format = Format.TOML
+				case _:
+					raise ContentError(f"unknown content file: {source}")
+
 			if source.stem == "index":
 				raise ContentError(f"item named index: {source}")
 			if source.stem in names:
@@ -77,10 +85,7 @@ class Driver(Driver):
 			path = ContentPath(
 				(*directory.relative_to(self.content).parts, source.stem)
 			)
-			if source.suffix == ".md":
-				items.append(Item.markdown(path, source.read_text()))
-			else:
-				items.append(Item.toml(path, source.read_text()))
+			items.append(Item.parse(path, format, source.read_text()))
 		return items
 
 	def write(self, documents: list[Document]):

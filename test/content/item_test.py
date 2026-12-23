@@ -57,6 +57,22 @@ def test_rejects_invalid_front_matter():
 		Item.markdown(ContentPath.parse("about"), "+++\ntitle =\n+++\nFirst\n")
 
 
+def test_reads_html_front_matter_and_body():
+	item = Item.html(
+		ContentPath.parse("about"), '+++\ntitle = "About"\n+++\n<p>First</p>\n'
+	)
+
+	assert_eq(item.fields, {"title": "About"})
+	assert_eq(item.text, "<p>First</p>\n")
+
+
+def test_reads_html_body_without_front_matter():
+	item = Item.html(ContentPath.parse("about"), "<!DOCTYPE html>\n<p>First</p>\n")
+
+	assert_eq(item.fields, {})
+	assert_eq(item.text, "<!DOCTYPE html>\n<p>First</p>\n")
+
+
 def test_reads_toml_fields():
 	item = Item.toml(ContentPath.parse("info"), 'title = "Liam Egan"\n')
 
