@@ -66,7 +66,7 @@ class Driver(Driver):
 		items = []
 		names = set()
 		for source in sources:
-			if source.suffix not in (".md", ".toml"):
+			if source.suffix not in (".md", ".html", ".toml"):
 				raise ContentError(f"unknown content file: {source}")
 			if source.stem == "index":
 				raise ContentError(f"item named index: {source}")
@@ -79,6 +79,8 @@ class Driver(Driver):
 			)
 			if source.suffix == ".md":
 				items.append(Item.markdown(path, source.read_text()))
+			elif source.suffix == ".html":
+				items.append(Item.html(path, source.read_text()))
 			else:
 				items.append(Item.toml(path, source.read_text()))
 		return items

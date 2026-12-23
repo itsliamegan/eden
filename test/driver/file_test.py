@@ -39,6 +39,20 @@ def test_reads_item_text_and_fields():
 		assert_eq(items[0].text, "Hello")
 
 
+def test_reads_html_item_fields_and_body():
+	with TemporaryDirectory() as directory:
+		content = Path(directory, "src", "content")
+		content.mkdir(parents=True)
+		content.joinpath("about.html").write_text(
+			'+++\ntitle = "About"\n+++\n<p>Hello</p>'
+		)
+
+		items = file.Driver(Path(directory)).items()
+
+		assert_eq(items[0].fields, {"title": "About"})
+		assert_eq(items[0].body, "<p>Hello</p>")
+
+
 def test_reads_toml_item_fields():
 	with TemporaryDirectory() as directory:
 		content = Path(directory, "src", "content")
@@ -259,7 +273,7 @@ def test_rejects_stray_file_in_collection():
 	with TemporaryDirectory() as directory:
 		articles = Path(directory, "src", "content", "articles")
 		articles.mkdir(parents=True)
-		articles.joinpath("intro.html").write_text("")
+		articles.joinpath("intro.txt").write_text("")
 
 		with assert_raises(ContentError):
 			file.Driver(Path(directory)).collections()

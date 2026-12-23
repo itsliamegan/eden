@@ -87,7 +87,8 @@ class Site:
 
 		renderer = Renderer(engine, Destinations(urls, items))
 		for item in items.values():
-			item.body, item.headings = renderer.render(item)
+			if item.body is None:
+				item.body, item.headings = renderer.render(item)
 
 		return cls(engine, items, collections, pages)
 

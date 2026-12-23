@@ -18,8 +18,9 @@ FRONT_MATTER = re.compile(r"\+\+\+\n(.*?)^\+\+\+$\n?", re.DOTALL | re.MULTILINE)
 class Item:
 	"""A file in a site's content.
 
-	An Item's name is its path's last segment. An item's body and headings are
-	set when its site reads it. Two items are equal if their paths are equal.
+	An Item's name is its path's last segment. An HTML item's body is its text.
+	Any other item's body and headings are set when its site reads it. Two items
+	are equal if their paths are equal.
 	"""
 
 	path: ContentPath
@@ -30,17 +31,29 @@ class Item:
 
 	@classmethod
 	def markdown(cls, path: ContentPath, text: str) -> Self:
-		if text.startswith("+++\n"):
-			match = FRONT_MATTER.match(text)
-			if match is None:
-				raise ContentError(f"front matter not closed: {path}")
-			return cls(path, cls.load_fields(path, match[1]), text[match.end() :])
-		else:
-			return cls(path, {}, text)
+		fields, text = cls.load_front_matter(path, text)
+		return cls(path, fields, text)
+
+	@classmethod
+	def html(cls, path: ContentPath, text: str) -> Self:
+		fields, text = cls.load_front_matter(path, text)
+		return cls(path, fields, text, body=Markup(text), headings=[])
 
 	@classmethod
 	def toml(cls, path: ContentPath, text: str) -> Self:
 		return cls(path, cls.load_fields(path, text), "")
+
+	@staticmethod
+	def load_front_matter(path: ContentPath, text: str) -> tuple[dict[str, Any], str]:
+		"""Return the fields in a text's front matter and the text after it."""
+
+		if text.startswith("+++\n"):
+			match = FRONT_MATTER.match(text)
+			if match is None:
+				raise ContentError(f"front matter not closed: {path}")
+			return Item.load_fields(path, match[1]), text[match.end() :]
+		else:
+			return {}, text
 
 	@staticmethod
 	def load_fields(path: ContentPath, text: str) -> dict[str, Any]:

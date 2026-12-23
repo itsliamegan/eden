@@ -348,6 +348,24 @@ def test_gives_view_item_body():
 	)
 
 
+def test_leaves_html_item_body_unchanged():
+	text = '<p>*this* {{ name }} <a href="/about">About</a></p>\n'
+	about = Item.html(ContentPath.parse("about"), text)
+	route = Route(
+		"about",
+		Pattern.parse("/about"),
+		"page",
+		SingleExpansion(ContentPath.parse("about")),
+	)
+	site = Site.read(
+		Config(URL.parse("https://example.com/mesa"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
+		memory.Driver(items=[about], views={"page": "{{ item.body }}"}),
+	)
+
+	assert_eq(site.build(), [Document("/about", text)])
+
+
 def test_gives_view_its_page():
 	route = Route("home", Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
