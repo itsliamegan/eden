@@ -98,7 +98,9 @@ class Serve(Command):
 		stop = Event()
 
 		def watch_and_enqueue_changes(
-			directory: Path, watch_filter: BaseFilter, recursive: bool
+			directory: Path,
+			watch_filter: BaseFilter,
+			recursive: bool,
 		):
 			for batch in watch(
 				directory,
