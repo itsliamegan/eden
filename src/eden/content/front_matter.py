@@ -6,7 +6,7 @@ from typing import Any, Self
 from .error import ContentError
 from .path import ContentPath
 
-FRONT_MATTER = re.compile(r"\+\+\+\n(.*?)^\+\+\+$\n?", re.DOTALL | re.MULTILINE)
+FENCED_BLOCK = re.compile(r"\+\+\+\n(.*?)^\+\+\+$\n?", re.DOTALL | re.MULTILINE)
 
 
 @dataclass
@@ -20,7 +20,7 @@ class FrontMatter:
 		"""Return a text's front matter and the text after it."""
 
 		if text.startswith("+++\n"):
-			match = FRONT_MATTER.match(text)
+			match = FENCED_BLOCK.match(text)
 			if match is None:
 				raise ContentError(f"front matter not closed: {path}")
 			return cls.parse(path, match[1]), text[match.end() :]
