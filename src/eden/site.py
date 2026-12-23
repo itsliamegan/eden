@@ -9,7 +9,7 @@ from .config import Config
 from .content import Collection, ContentNotFoundError, ContentPath, Format, Item
 from .document import Document
 from .driver import Driver
-from .markdown import Destinations, Heading, Renderer, VIEWS_DIR
+from .markdown import Destinations, Renderer, VIEWS_DIR
 from .routing import Page, RouteError, URLs
 from .routing.route import PerItemExpansion, SingleExpansion
 
@@ -88,21 +88,15 @@ class Site:
 
 		renderer = Renderer(engine, Destinations(urls, items))
 		for item in items.values():
-			item.body, item.headings = cls.render(item, renderer)
+			match item.format:
+				case Format.MARKDOWN:
+					item.body, item.headings = renderer.render(item)
+				case Format.HTML:
+					item.body, item.headings = Markup(item.text), []
+				case Format.TOML:
+					item.body, item.headings = Markup(""), []
 
 		return cls(engine, items, collections, pages)
-
-	@staticmethod
-	def render(item: Item, renderer: Renderer) -> tuple[Markup, list[Heading]]:
-		"""Return the item's body and its headings."""
-
-		match item.format:
-			case Format.MARKDOWN:
-				return renderer.render(item)
-			case Format.HTML:
-				return Markup(item.text), []
-			case Format.TOML:
-				return Markup(""), []
 
 	def build(self) -> list[Document]:
 		paths = set()

@@ -66,9 +66,16 @@ class Driver(Driver):
 		items = []
 		names = set()
 		for source in sources:
-			format = Format.for_suffix(source.suffix)
-			if format is None:
-				raise ContentError(f"unknown content file: {source}")
+			match source.suffix:
+				case ".md":
+					format = Format.MARKDOWN
+				case ".html":
+					format = Format.HTML
+				case ".toml":
+					format = Format.TOML
+				case _:
+					raise ContentError(f"unknown content file: {source}")
+
 			if source.stem == "index":
 				raise ContentError(f"item named index: {source}")
 			if source.stem in names:
