@@ -22,8 +22,6 @@ class Driver(Driver):
 		self.public = Path(root, "public")
 
 	def validate(self):
-		"""Raise an error if a directory that every site needs is missing."""
-
 		if not self.source.is_dir():
 			raise SourceNotFoundError(self.source)
 
