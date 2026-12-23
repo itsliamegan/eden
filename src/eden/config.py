@@ -36,6 +36,7 @@ class Config:
 	base_url: URL
 	scripts: list[str]
 	styles: list[str]
+	fonts: list[str]
 	routes: list[Route]
 	orders: dict[ContentPath, Order]
 
@@ -98,6 +99,7 @@ class Config:
 			base_url,
 			assets.get("scripts", []),
 			assets.get("styles", []),
+			assets.get("fonts", []),
 			routes,
 			orders,
 		)
@@ -142,6 +144,7 @@ class SiteTable(TypedDict):
 class AssetsTable(TypedDict):
 	scripts: NotRequired[list[str]]
 	styles: NotRequired[list[str]]
+	fonts: NotRequired[list[str]]
 
 
 class RouteTable(TypedDict):

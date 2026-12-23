@@ -25,10 +25,13 @@ def test_rejects_relative_base_url():
 
 
 def test_reads_entry_points():
-	config = Config.parse('[assets]\nscripts = ["main"]\nstyles = ["article"]')
+	config = Config.parse(
+		'[assets]\nscripts = ["main"]\nstyles = ["article"]\nfonts = ["inter"]'
+	)
 
 	assert_eq(config.scripts, ["main"])
 	assert_eq(config.styles, ["article"])
+	assert_eq(config.fonts, ["inter"])
 
 
 def test_defaults_entry_points_to_none():
@@ -36,6 +39,7 @@ def test_defaults_entry_points_to_none():
 
 	assert_eq(config.scripts, [])
 	assert_eq(config.styles, [])
+	assert_eq(config.fonts, [])
 
 
 def test_reads_per_item_route():
@@ -112,7 +116,7 @@ def test_rejects_unknown_site_key():
 
 def test_rejects_unknown_assets_key():
 	with assert_raises(ConfigError):
-		Config.parse('[assets]\nfonts = ["inter"]')
+		Config.parse('[assets]\nlayouts = ["article"]')
 
 
 def test_rejects_unknown_route_key():

@@ -27,6 +27,8 @@ src/
             main.js
         styles/
             main.css
+        fonts/
+            arial.woff2
     content/
         info.toml
         about.md
@@ -337,7 +339,42 @@ styles = ["main"]
 ```
 
 Asset bundling is intended for simple progressive enhancement and site styling,
-not dynamic frontends. For this reason, scripts cannot import styles.
+not dynamic frontends. For this reason, scripts cannot import anything except
+other scripts, such as styles or fonts.
+
+### Fonts
+
+Fonts other than system fonts that the site uses are copied from the site to the
+output directory with a name that includes a hash of their content. They can be
+referenced from styles or views.
+
+Fonts are specified in the site configuration file by setting the `fonts` key in
+the `assets` table. This should be an array that lists each `.woff2` file in
+`src/assets/fonts/` without its extension.
+
+```
+assets/
+    fonts/
+        arial.woff2
+```
+
+```toml
+[assets]
+fonts = ["arial"]
+```
+
+```html
+<head>
+    {{ assets.font("arial") }}
+</head>
+```
+
+```css
+@font-face {
+    font-family: "Arial";
+    src: url("../fonts/arial.woff2") format("woff2");
+}
+```
 
 ### Static files
 

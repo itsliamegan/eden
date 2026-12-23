@@ -22,8 +22,8 @@ from eden.site import DuplicateDocumentError, Site, ViewNotFoundError
 def test_finds_top_level_item():
 	about = Item(ContentPath.parse("about"), {}, "")
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(items=[about]),
 	)
 
@@ -33,8 +33,8 @@ def test_finds_top_level_item():
 def test_finds_collection_item():
 	intro = Item(ContentPath.parse("articles/intro"), {}, "")
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([intro]))],
 		),
@@ -46,8 +46,8 @@ def test_finds_collection_item():
 def test_finds_index_item():
 	index = Item(ContentPath.parse("articles"), {}, "")
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([]), index)],
 		),
@@ -58,8 +58,8 @@ def test_finds_index_item():
 
 def test_raises_on_missing_item():
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(),
 	)
 
@@ -70,8 +70,8 @@ def test_raises_on_missing_item():
 def test_finds_collection():
 	articles = Collection(ContentPath.parse("articles"), Items([]))
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(collections=[articles]),
 	)
 
@@ -80,8 +80,8 @@ def test_finds_collection():
 
 def test_raises_on_missing_collection():
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(),
 	)
 
@@ -98,9 +98,10 @@ def test_sorts_collection_by_its_order():
 			[],
 			[],
 			[],
+			[],
 			{ContentPath.parse("articles"): Order("position", "asc")},
 		),
-		Manifest({}, {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[
 				Collection(ContentPath.parse("articles"), Items([outro, intro])),
@@ -120,9 +121,10 @@ def test_sorts_collection_in_descending_order():
 			[],
 			[],
 			[],
+			[],
 			{ContentPath.parse("articles"): Order("position", "desc")},
 		),
-		Manifest({}, {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[
 				Collection(ContentPath.parse("articles"), Items([intro, outro])),
@@ -141,9 +143,10 @@ def test_keeps_index_item_of_sorted_collection():
 			[],
 			[],
 			[],
+			[],
 			{ContentPath.parse("articles"): Order("position", "asc")},
 		),
-		Manifest({}, {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([]), index)],
 		),
@@ -158,18 +161,19 @@ def test_raises_on_order_for_missing_collection():
 		[],
 		[],
 		[],
+		[],
 		{ContentPath.parse("articles"): Order("position", "asc")},
 	)
 
 	with assert_raises(ContentNotFoundError):
-		Site.read(config, Manifest({}, {}), memory.Driver())
+		Site.read(config, Manifest({}, {}, {}), memory.Driver())
 
 
 def test_renders_item_bodies():
 	intro = Item.markdown(ContentPath.parse("articles/intro"), "Read *this* first.\n")
 	Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([intro]))],
 		),
@@ -181,8 +185,8 @@ def test_renders_item_bodies():
 def test_collects_item_headings():
 	intro = Item.markdown(ContentPath.parse("articles/intro"), "# Setup\n")
 	Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([intro]))],
 		),
@@ -202,8 +206,8 @@ def test_links_items_by_their_pages():
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
 	Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[
 				Collection(ContentPath.parse("articles"), Items([intro, outro])),
@@ -218,8 +222,8 @@ def test_links_items_by_their_pages():
 def test_renders_bodies_through_site_component_templates():
 	intro = Item.markdown(ContentPath.parse("articles/intro"), "[Manual](/manual)\n")
 	Site.read(
-		Config(URL.parse("https://example.com"), [], [], [], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([intro]))],
 			views={
@@ -235,20 +239,20 @@ def test_renders_bodies_through_site_component_templates():
 
 def test_raises_on_body_linking_to_missing_item():
 	intro = Item.markdown(ContentPath.parse("articles/intro"), "[Outro](outro.md)\n")
-	config = Config(URL.parse("https://example.com"), [], [], [], {})
+	config = Config(URL.parse("https://example.com"), [], [], [], [], {})
 	driver = memory.Driver(
 		collections=[Collection(ContentPath.parse("articles"), Items([intro]))],
 	)
 
 	with assert_raises(MarkdownError):
-		Site.read(config, Manifest({}, {}), driver)
+		Site.read(config, Manifest({}, {}, {}), driver)
 
 
 def test_builds_page_without_item():
 	route = Route(None, Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(views={"home": "Welcome"}),
 	)
 
@@ -264,8 +268,8 @@ def test_builds_page_for_single_item():
 		SingleExpansion(ContentPath.parse("about")),
 	)
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			items=[about],
 			views={"page": '{{ item.field("title") }}'},
@@ -284,8 +288,8 @@ def test_builds_page_for_index_item():
 		SingleExpansion(ContentPath.parse("articles")),
 	)
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[Collection(ContentPath.parse("articles"), Items([]), index)],
 			views={"page": '{{ item.field("title") }}'},
@@ -305,8 +309,8 @@ def test_builds_page_for_each_collection_item():
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[
 				Collection(ContentPath.parse("articles"), Items([intro, outro])),
@@ -333,8 +337,8 @@ def test_gives_view_item_body():
 		SingleExpansion(ContentPath.parse("about")),
 	)
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(items=[about], views={"page": "{{ item.body }}"}),
 	)
 
@@ -347,8 +351,8 @@ def test_gives_view_item_body():
 def test_gives_view_its_page():
 	route = Route("home", Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(views={"home": "{{ page.path }} {{ page.route.name }}"}),
 	)
 
@@ -360,8 +364,8 @@ def test_gives_view_its_site():
 	outro = Item(ContentPath.parse("articles/outro"), {}, "")
 	route = Route(None, Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(
 			collections=[
 				Collection(ContentPath.parse("articles"), Items([intro, outro])),
@@ -382,8 +386,8 @@ def test_gives_view_its_site():
 def test_gives_view_urls_under_base_url():
 	route = Route("home", Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
-		Config(URL.parse("https://example.com/mesa"), [], [], [route], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com/mesa"), [], [], [], [route], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(views={"home": '{{ urls.route("home") }}'}),
 	)
 
@@ -393,8 +397,8 @@ def test_gives_view_urls_under_base_url():
 def test_gives_view_assets_under_base_url():
 	route = Route(None, Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
-		Config(URL.parse("https://example.com/mesa"), [], ["main"], [route], {}),
-		Manifest({}, {"main": "styles/main-P7XW3R5T.css"}),
+		Config(URL.parse("https://example.com/mesa"), [], ["main"], [], [route], {}),
+		Manifest({}, {"main": "styles/main-P7XW3R5T.css"}, {}),
 		memory.Driver(views={"home": '{{ assets.style("main") }}'}),
 	)
 
@@ -411,10 +415,10 @@ def test_gives_view_assets_under_base_url():
 
 def test_raises_on_route_naming_missing_view():
 	route = Route(None, Pattern.parse("/"), "home", SingleExpansion(None))
-	config = Config(URL.parse("https://example.com"), [], [], [route], {})
+	config = Config(URL.parse("https://example.com"), [], [], [], [route], {})
 
 	with assert_raises(ViewNotFoundError):
-		Site.read(config, Manifest({}, {}), memory.Driver())
+		Site.read(config, Manifest({}, {}, {}), memory.Driver())
 
 
 def test_raises_on_route_naming_missing_item():
@@ -424,10 +428,10 @@ def test_raises_on_route_naming_missing_item():
 		"page",
 		SingleExpansion(ContentPath.parse("about")),
 	)
-	config = Config(URL.parse("https://example.com"), [], [], [route], {})
+	config = Config(URL.parse("https://example.com"), [], [], [], [route], {})
 
 	with assert_raises(ContentNotFoundError):
-		Site.read(config, Manifest({}, {}), memory.Driver(views={"page": ""}))
+		Site.read(config, Manifest({}, {}, {}), memory.Driver(views={"page": ""}))
 
 
 def test_raises_on_route_naming_missing_collection():
@@ -437,12 +441,12 @@ def test_raises_on_route_naming_missing_collection():
 		"articles/show",
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
-	config = Config(URL.parse("https://example.com"), [], [], [route], {})
+	config = Config(URL.parse("https://example.com"), [], [], [], [route], {})
 
 	with assert_raises(ContentNotFoundError):
 		Site.read(
 			config,
-			Manifest({}, {}),
+			Manifest({}, {}, {}),
 			memory.Driver(views={"articles/show": ""}),
 		)
 
@@ -454,7 +458,7 @@ def test_raises_on_item_name_invalid_in_route():
 		"articles/show",
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
-	config = Config(URL.parse("https://example.com"), [], [], [route], {})
+	config = Config(URL.parse("https://example.com"), [], [], [], [route], {})
 	driver = memory.Driver(
 		collections=[
 			Collection(
@@ -466,7 +470,7 @@ def test_raises_on_item_name_invalid_in_route():
 	)
 
 	with assert_raises(RouteError):
-		Site.read(config, Manifest({}, {}), driver)
+		Site.read(config, Manifest({}, {}, {}), driver)
 
 
 def test_raises_on_body_linking_to_item_name_invalid_in_route():
@@ -476,7 +480,7 @@ def test_raises_on_body_linking_to_item_name_invalid_in_route():
 		"articles/show",
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
-	config = Config(URL.parse("https://example.com"), [], [], [route], {})
+	config = Config(URL.parse("https://example.com"), [], [], [], [route], {})
 	driver = memory.Driver(
 		items=[
 			Item.markdown(ContentPath.parse("about"), "[Hi](<articles/hello world.md>)")
@@ -491,15 +495,15 @@ def test_raises_on_body_linking_to_item_name_invalid_in_route():
 	)
 
 	with assert_raises(RouteError):
-		Site.read(config, Manifest({}, {}), driver)
+		Site.read(config, Manifest({}, {}, {}), driver)
 
 
 def test_raises_on_two_documents_at_one_path():
 	home = Route("home", Pattern.parse("/"), "home", SingleExpansion(None))
 	welcome = Route("welcome", Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
-		Config(URL.parse("https://example.com"), [], [], [home, welcome], {}),
-		Manifest({}, {}),
+		Config(URL.parse("https://example.com"), [], [], [], [home, welcome], {}),
+		Manifest({}, {}, {}),
 		memory.Driver(views={"home": "Welcome"}),
 	)
 
