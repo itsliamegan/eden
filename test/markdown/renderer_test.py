@@ -2,7 +2,7 @@ from helios.url import Pattern, URL
 from helios.view import Engine, file, memory
 from luna.test.assertion import assert_eq, assert_is
 
-from eden.content import ContentPath, Item
+from eden.content import ContentPath, Format, Item
 from eden.markdown import Destinations, Renderer, VIEWS_DIR
 from eden.routing import Route, URLs
 from eden.routing.route import PerItemExpansion
@@ -400,7 +400,7 @@ def test_renders_link_to_item_through_destinations():
 		"articles/show",
 		PerItemExpansion(ContentPath.parse("articles")),
 	)
-	outro = Item(ContentPath.parse("articles/outro"), {}, "")
+	outro = Item(ContentPath.parse("articles/outro"), Format.MARKDOWN, {}, "")
 	renderer = Renderer(
 		Engine(memory.Driver({}), fallbacks=[file.Driver(VIEWS_DIR)]),
 		Destinations(

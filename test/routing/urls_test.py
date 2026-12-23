@@ -1,7 +1,7 @@
 from helios.url import Pattern, URL
 from luna.test.assertion import assert_eq, assert_raises
 
-from eden.content import ContentPath, Item
+from eden.content import ContentPath, Format, Item
 from eden.routing import (
 	Route,
 	RouteError,
@@ -20,7 +20,10 @@ def test_builds_per_item_route_url():
 	)
 	urls = URLs([route], URL.parse("https://example.com"))
 
-	url = urls.route("article", Item(ContentPath.parse("articles/intro"), {}, ""))
+	url = urls.route(
+		"article",
+		Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""),
+	)
 
 	assert_eq(str(url), "/articles/intro")
 
@@ -49,7 +52,9 @@ def test_builds_absolute_route_url():
 	urls = URLs([route], URL.parse("https://example.com:8443"))
 
 	url = urls.route(
-		"article", Item(ContentPath.parse("articles/intro"), {}, ""), absolute=True
+		"article",
+		Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""),
+		absolute=True,
 	)
 
 	assert_eq(str(url), "https://example.com:8443/articles/intro")
@@ -64,7 +69,10 @@ def test_prefixes_route_url_with_base_url_path():
 	)
 	urls = URLs([route], URL.parse("https://example.com/mesa"))
 
-	url = urls.route("article", Item(ContentPath.parse("articles/intro"), {}, ""))
+	url = urls.route(
+		"article",
+		Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""),
+	)
 
 	assert_eq(str(url), "/mesa/articles/intro")
 
@@ -124,7 +132,7 @@ def test_rejects_item_for_single_path():
 	urls = URLs([route], URL.parse("https://example.com"))
 
 	with assert_raises(RouteError):
-		urls.route("about", Item(ContentPath.parse("about"), {}, ""))
+		urls.route("about", Item(ContentPath.parse("about"), Format.MARKDOWN, {}, ""))
 
 
 def test_rejects_per_item_route_without_item():
@@ -150,7 +158,10 @@ def test_rejects_item_from_other_collection():
 	urls = URLs([route], URL.parse("https://example.com"))
 
 	with assert_raises(RouteError):
-		urls.route("article", Item(ContentPath.parse("links/intro"), {}, ""))
+		urls.route(
+			"article",
+			Item(ContentPath.parse("links/intro"), Format.MARKDOWN, {}, ""),
+		)
 
 
 def test_builds_item_url_from_per_item_route():
@@ -162,7 +173,7 @@ def test_builds_item_url_from_per_item_route():
 	)
 	urls = URLs([route], URL.parse("https://example.com"))
 
-	url = urls.item(Item(ContentPath.parse("articles/intro"), {}, ""))
+	url = urls.item(Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""))
 
 	assert_eq(str(url), "/articles/intro")
 
@@ -176,7 +187,7 @@ def test_builds_item_url_from_single_route():
 	)
 	urls = URLs([route], URL.parse("https://example.com"))
 
-	url = urls.item(Item(ContentPath.parse("about"), {}, ""))
+	url = urls.item(Item(ContentPath.parse("about"), Format.MARKDOWN, {}, ""))
 
 	assert_eq(str(url), "/about")
 
@@ -190,7 +201,7 @@ def test_builds_item_url_from_unnamed_route():
 	)
 	urls = URLs([route], URL.parse("https://example.com"))
 
-	url = urls.item(Item(ContentPath.parse("articles/intro"), {}, ""))
+	url = urls.item(Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""))
 
 	assert_eq(str(url), "/articles/intro")
 
@@ -204,7 +215,7 @@ def test_prefixes_item_url_with_base_url_path():
 	)
 	urls = URLs([route], URL.parse("https://example.com/mesa"))
 
-	url = urls.item(Item(ContentPath.parse("articles/intro"), {}, ""))
+	url = urls.item(Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""))
 
 	assert_eq(str(url), "/mesa/articles/intro")
 
@@ -218,7 +229,10 @@ def test_builds_absolute_item_url():
 	)
 	urls = URLs([route], URL.parse("https://example.com:8443"))
 
-	url = urls.item(Item(ContentPath.parse("articles/intro"), {}, ""), absolute=True)
+	url = urls.item(
+		Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, ""),
+		absolute=True,
+	)
 
 	assert_eq(str(url), "https://example.com:8443/articles/intro")
 
@@ -233,7 +247,7 @@ def test_rejects_item_no_route_renders():
 	urls = URLs([route], URL.parse("https://example.com"))
 
 	with assert_raises(RouteNotFoundError):
-		urls.item(Item(ContentPath.parse("about"), {}, ""))
+		urls.item(Item(ContentPath.parse("about"), Format.MARKDOWN, {}, ""))
 
 
 def test_leaves_index_item_out_of_per_item_route():
@@ -246,7 +260,7 @@ def test_leaves_index_item_out_of_per_item_route():
 	urls = URLs([route], URL.parse("https://example.com"))
 
 	with assert_raises(RouteNotFoundError):
-		urls.item(Item(ContentPath.parse("articles"), {}, ""))
+		urls.item(Item(ContentPath.parse("articles"), Format.MARKDOWN, {}, ""))
 
 
 def test_builds_path_url():

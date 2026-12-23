@@ -7,6 +7,7 @@ from eden.content import (
 	Collection,
 	ContentNotFoundError,
 	ContentPath,
+	Format,
 	Item,
 	Items,
 	Order,
@@ -20,7 +21,7 @@ from eden.site import DuplicateDocumentError, Site, ViewNotFoundError
 
 
 def test_finds_top_level_item():
-	about = Item(ContentPath.parse("about"), {}, "")
+	about = Item(ContentPath.parse("about"), Format.MARKDOWN, {}, "")
 	site = Site.read(
 		Config(URL.parse("https://example.com"), [], [], [], [], {}),
 		Manifest({}, {}, {}),
@@ -31,7 +32,7 @@ def test_finds_top_level_item():
 
 
 def test_finds_collection_item():
-	intro = Item(ContentPath.parse("articles/intro"), {}, "")
+	intro = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
 	site = Site.read(
 		Config(URL.parse("https://example.com"), [], [], [], [], {}),
 		Manifest({}, {}, {}),
@@ -44,7 +45,7 @@ def test_finds_collection_item():
 
 
 def test_finds_index_item():
-	index = Item(ContentPath.parse("articles"), {}, "")
+	index = Item(ContentPath.parse("articles"), Format.MARKDOWN, {}, "")
 	site = Site.read(
 		Config(URL.parse("https://example.com"), [], [], [], [], {}),
 		Manifest({}, {}, {}),
@@ -90,8 +91,18 @@ def test_raises_on_missing_collection():
 
 
 def test_sorts_collection_by_its_order():
-	intro = Item(ContentPath.parse("articles/intro"), {"position": 1}, "")
-	outro = Item(ContentPath.parse("articles/outro"), {"position": 2}, "")
+	intro = Item(
+		ContentPath.parse("articles/intro"),
+		Format.MARKDOWN,
+		{"position": 1},
+		"",
+	)
+	outro = Item(
+		ContentPath.parse("articles/outro"),
+		Format.MARKDOWN,
+		{"position": 2},
+		"",
+	)
 	site = Site.read(
 		Config(
 			URL.parse("https://example.com"),
@@ -113,8 +124,18 @@ def test_sorts_collection_by_its_order():
 
 
 def test_sorts_collection_in_descending_order():
-	intro = Item(ContentPath.parse("articles/intro"), {"position": 1}, "")
-	outro = Item(ContentPath.parse("articles/outro"), {"position": 2}, "")
+	intro = Item(
+		ContentPath.parse("articles/intro"),
+		Format.MARKDOWN,
+		{"position": 1},
+		"",
+	)
+	outro = Item(
+		ContentPath.parse("articles/outro"),
+		Format.MARKDOWN,
+		{"position": 2},
+		"",
+	)
 	site = Site.read(
 		Config(
 			URL.parse("https://example.com"),
@@ -136,7 +157,7 @@ def test_sorts_collection_in_descending_order():
 
 
 def test_keeps_index_item_of_sorted_collection():
-	index = Item(ContentPath.parse("articles"), {}, "")
+	index = Item(ContentPath.parse("articles"), Format.MARKDOWN, {}, "")
 	site = Site.read(
 		Config(
 			URL.parse("https://example.com"),
@@ -260,7 +281,7 @@ def test_builds_page_without_item():
 
 
 def test_builds_page_for_single_item():
-	about = Item(ContentPath.parse("about"), {"title": "About"}, "")
+	about = Item(ContentPath.parse("about"), Format.MARKDOWN, {"title": "About"}, "")
 	route = Route(
 		"about",
 		Pattern.parse("/about"),
@@ -280,7 +301,12 @@ def test_builds_page_for_single_item():
 
 
 def test_builds_page_for_index_item():
-	index = Item(ContentPath.parse("articles"), {"title": "Articles"}, "")
+	index = Item(
+		ContentPath.parse("articles"),
+		Format.MARKDOWN,
+		{"title": "Articles"},
+		"",
+	)
 	route = Route(
 		"articles",
 		Pattern.parse("/articles/"),
@@ -300,8 +326,8 @@ def test_builds_page_for_index_item():
 
 
 def test_builds_page_for_each_collection_item():
-	intro = Item(ContentPath.parse("articles/intro"), {}, "")
-	outro = Item(ContentPath.parse("articles/outro"), {}, "")
+	intro = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
+	outro = Item(ContentPath.parse("articles/outro"), Format.MARKDOWN, {}, "")
 	route = Route(
 		"article",
 		Pattern.parse("/articles/{name}"),
@@ -378,8 +404,8 @@ def test_gives_view_its_page():
 
 
 def test_gives_view_its_site():
-	intro = Item(ContentPath.parse("articles/intro"), {}, "")
-	outro = Item(ContentPath.parse("articles/outro"), {}, "")
+	intro = Item(ContentPath.parse("articles/intro"), Format.MARKDOWN, {}, "")
+	outro = Item(ContentPath.parse("articles/outro"), Format.MARKDOWN, {}, "")
 	route = Route(None, Pattern.parse("/"), "home", SingleExpansion(None))
 	site = Site.read(
 		Config(URL.parse("https://example.com"), [], [], [], [route], {}),
@@ -481,7 +507,16 @@ def test_raises_on_item_name_invalid_in_route():
 		collections=[
 			Collection(
 				ContentPath.parse("articles"),
-				Items([Item(ContentPath.parse("articles/hello world"), {}, "")]),
+				Items(
+					[
+						Item(
+							ContentPath.parse("articles/hello world"),
+							Format.MARKDOWN,
+							{},
+							"",
+						)
+					]
+				),
 			),
 		],
 		views={"articles/show": ""},
@@ -506,7 +541,16 @@ def test_raises_on_body_linking_to_item_name_invalid_in_route():
 		collections=[
 			Collection(
 				ContentPath.parse("articles"),
-				Items([Item(ContentPath.parse("articles/hello world"), {}, "")]),
+				Items(
+					[
+						Item(
+							ContentPath.parse("articles/hello world"),
+							Format.MARKDOWN,
+							{},
+							"",
+						)
+					]
+				),
 			),
 		],
 		views={"articles/show": ""},
